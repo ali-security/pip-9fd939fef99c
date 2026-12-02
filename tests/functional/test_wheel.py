@@ -1,5 +1,6 @@
 """'pip wheel' tests"""
 import os
+import platform
 import re
 import sys
 from pathlib import Path
@@ -340,6 +341,14 @@ def test_pip_wheel_with_user_set_in_config(
 @pytest.mark.skipif(
     sys.platform.startswith("win"),
     reason="The empty extension module does not work on Win",
+)
+@pytest.mark.skipif(
+    sys.platform == "darwin" and platform.mac_ver()[0] == "10.16",
+    reason=(
+        "Interpreter built against a pre-Big-Sur SDK (mac_ver 10.16, e.g. "
+        "conda-forge CPython 3.7): wheel's packaging re-runs 'python -sS' to "
+        "read the macOS version, which fails inside a legacy (<20) virtualenv"
+    ),
 )
 def test_pip_wheel_ext_module_with_tmpdir_inside(
     script: PipTestEnvironment, data: TestData, common_wheels: Path
